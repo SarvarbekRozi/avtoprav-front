@@ -18,8 +18,10 @@ const i18n = useI18n()
 const PLAY_URL = 'https://play.google.com/store/apps/details?id=uz.avtoprav.avtoprav'
   + '&referrer=utm_source%3Davtoprav_site%26utm_medium%3Dbanner%26utm_campaign%3Dhome_card'
 
-const DISMISS_KEY = 'app-banner-dismissed-at'
-const DISMISS_DAYS = 14
+// Kalit nomi o'zgarsa, ilgari yopganlarga ham e'lon qaytadan chiqadi
+// (v2: muddat 14 kundan 3 kunga tushganda hammaga qayta ko'rsatildi).
+const DISMISS_KEY = 'app-banner-dismissed-at-v2'
+const DISMISS_DAYS = 3
 
 const visible = ref(false)
 
