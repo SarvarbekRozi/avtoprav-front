@@ -106,6 +106,7 @@ const NAME_MAP: Record<string, string> = {
   mountain:       'lucide:mountain-snow',
   bus:            'lucide:bus',
   link:           'lucide:link',
+  download:       'lucide:download',
   graduation:     'lucide:graduation-cap',
   package:        'lucide:package',
   bike:           'lucide:bike',

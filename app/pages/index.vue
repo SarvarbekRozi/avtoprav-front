@@ -163,6 +163,10 @@ const tiles = computed<{ icon: string, tone: Tone, title: string, sub: string, t
 
     </div>
 
+    <!-- "Ilova Google Play'da" e'loni — ikkala tartibda ham imtihon kartasidan
+         oldin. iPhone'da va yopilgandan keyin o'zi ko'rinmaydi. -->
+    <AppDownloadBanner class="mt-4 sm:mt-6" />
+
     <!-- ── Imtihon CTA + haftalik XP challenge — IKKALA tartibda ham shu yerda.
          Namunada bu ikki karta deyarli TENG kenglikda (≈49/51), 7/5 emas.
          Mobilda grid bir ustunga tushadi, kartalar o'zlari ixchamlashadi.
