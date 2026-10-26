@@ -69,7 +69,7 @@ const features = computed(() => [
   {
     icon: 'search', tone: 'blue' as const, cls: 'feat-blue',
     title: i18n.t({ uz: 'Raqib topiladi', kr: 'Рақиб топилади' }),
-    text: i18n.t({ uz: 'Onlayn o\'yinchi yoki do\'stingiz. Hech kim bo\'lmasa — Avtoprav Robot.', kr: 'Онлайн ўйинчи ёки дўстингиз. Ҳеч ким бўлмаса — Автоправ Робот.' }),
+    text: i18n.t({ uz: 'Onlayn o\'yinchilar orasidan yoki do\'stingiz bilan — kutib qolmaysiz.', kr: 'Онлайн ўйинчилар орасидан ёки дўстингиз билан — кутиб қолмайсиз.' }),
     action: () => start('search'),
     label: i18n.t({ uz: 'Raqib topish', kr: 'Рақиб топиш' }),
   },
@@ -141,8 +141,8 @@ const resultMeta = (r: 'win' | 'lose' | 'draw') => r === 'win'
           <p class="hero-hint">
             <AppIcon name="lightbulb" :size="15" class="shrink-0" />
             {{ i18n.t({
-              uz: `${searchSeconds} soniyada raqib topilmasa — Avtoprav Robot bilan o'ynaysiz, kutib qolmaysiz.`,
-              kr: `${searchSeconds} сонияда рақиб топилмаса — Автоправ Робот билан ўйнайсиз, кутиб қолмайсиз.`,
+              uz: `Raqib ${searchSeconds} soniya ichida topiladi — kutib qolmaysiz.`,
+              kr: `Рақиб ${searchSeconds} сония ичида топилади — кутиб қолмайсиз.`,
             }) }}
           </p>
         </div>

@@ -173,10 +173,6 @@ const searchFrac = computed(() => {
   if (!s) return 0
   return Math.min(1, Math.max(0, (serverNow.value - s.started_ms) / (s.robot_after_ms - s.started_ms)))
 })
-const robotIn = computed(() => {
-  const s = state.value?.search
-  return s ? Math.max(0, Math.ceil((s.robot_after_ms - serverNow.value) / 1000)) : 0
-})
 
 const myTrophies = computed(() => state.value?.result?.trophies ?? auth.user?.duel_trophies ?? 0)
 
@@ -272,7 +268,6 @@ async function post(path: string, body?: any): Promise<DuelState | null> {
   }
 }
 
-const playRobot = () => post(`/duels/${state.value!.id}/robot`)
 const startRun = () => post(`/duels/${state.value!.id}/start`)
 
 /**
@@ -437,17 +432,11 @@ const resultTitle = computed(() => {
 
             <div class="stage-track"><div class="stage-fill" :style="{ width: `${searchFrac * 100}%` }"></div></div>
             <p class="stage-hint tabular-nums">
-              <img src="/images/duel/robot-head.webp" alt="" class="w-6 h-6 shrink-0">
-              {{ robotIn > 0
-                ? i18n.t({ uz: `${robotIn} soniyada topilmasa — Avtoprav Robot qo'shiladi`, kr: `${robotIn} сонияда топилмаса — Автоправ Робот қўшилади` })
-                : i18n.t({ uz: 'Avtoprav Robot ulanmoqda…', kr: 'Автоправ Робот уланмоқда…' }) }}
+              <AppIcon name="timer" :size="15" class="shrink-0" />
+              {{ i18n.t({ uz: `Raqib ${state.search ? Math.round((state.search.robot_after_ms - state.search.started_ms) / 1000) : 20} soniya ichida topiladi`, kr: `Рақиб ${state.search ? Math.round((state.search.robot_after_ms - state.search.started_ms) / 1000) : 20} сония ичида топилади` }) }}
             </p>
 
             <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
-              <button type="button" class="stage-btn stage-btn-main" :disabled="busy" @click="playRobot">
-                <img src="/images/duel/robot-head.webp" alt="" class="w-7 h-7 -my-1 -ml-1">
-                {{ i18n.t({ uz: 'Robot bilan hozir o\'ynash', kr: 'Робот билан ҳозир ўйнаш' }) }}
-              </button>
               <button type="button" class="stage-btn" :disabled="busy" @click="cancel">
                 {{ i18n.t({ uz: 'Bekor qilish', kr: 'Бекор қилиш' }) }}
               </button>
