@@ -47,6 +47,7 @@ const navLinks = computed(() => {
     { to: '/tickets',         icon: 'ticket', label: i18n.t({ uz: 'Biletlar',        kr: 'Билетлар' }) },
     { to: '/topics',          icon: 'book',   label: i18n.t({ uz: 'Mavzular',        kr: 'Мавзулар' }) },
     { to: '/belgilar',        icon: 'sign',   label: i18n.t({ uz: 'Yo\'l belgilari', kr: 'Йўл белгилари' }) },
+    { to: '/bellashuv',       icon: 'swords', label: i18n.t({ uz: 'Bellashuv',       kr: 'Беллашув' }) },
     { to: '/me/stats',        icon: 'stat',   label: i18n.t({ uz: 'Statistika',      kr: 'Статистика' }) },
     { to: '/pricing',         icon: 'card',   label: i18n.t({ uz: 'Tariflar',        kr: 'Тарифлар' }) },
   ]

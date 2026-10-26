@@ -127,6 +127,13 @@ const NAME_MAP: Record<string, string> = {
   send:          'lucide:send',
   card:          'lucide:credit-card',
   logout:        'lucide:log-out',
+
+  // bellashuv
+  swords:        'lucide:swords',
+  bot:           'lucide:bot',
+  copy:          'lucide:copy',
+  share:         'lucide:share-2',
+  medal:         'lucide:medal',
 }
 
 const props = withDefaults(defineProps<{

@@ -17,6 +17,7 @@ export interface AuthUser {
   streak_current: number
   streak_longest: number
   points: number
+  duel_trophies?: number
   exam_date: string | null
   exam_days_left: number | null
 }

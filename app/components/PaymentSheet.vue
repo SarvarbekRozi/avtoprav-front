@@ -134,7 +134,7 @@ async function pollOrder(orderId: number, token: number) {
 
 function messageOf(e: any): string {
   return e?.data?.message
-    || i18n.t({ uz: 'Xatolik yuz berdi, qayta urining.', kr: 'Хатолик юз берди, қайта уриниг.' })
+    || i18n.t({ uz: 'Xatolik yuz berdi, qayta urining.', kr: 'Хатолик юз берди, қайта урининг.' })
 }
 
 function close() {

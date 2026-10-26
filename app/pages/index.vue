@@ -189,6 +189,9 @@ const tiles = computed<{ icon: string, tone: Tone, title: string, sub: string, t
          yuqoridagi blok ichida, salomlashuv ostida) -->
     <HomeChips class="md:hidden mt-4" :is-guest="isGuest" :current="current" :show-premium-hint="!isPremium" />
 
+    <!-- ── Bellashuv — onlayn raqib bilan test ── -->
+    <DuelCTA class="mt-4 sm:mt-6" />
+
     <!-- ── Rejimlar — ikkala tartibda ham shu yerda (QuickActionCard o'zi
          mobil/ish stoli ko'rinishini boshqaradi) ── -->
     <nav class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-8 gap-3 sm:gap-3.5 mt-4 sm:mt-6"

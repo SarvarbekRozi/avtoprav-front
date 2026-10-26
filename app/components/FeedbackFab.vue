@@ -86,12 +86,12 @@ function messageOf(e: any): string {
   if (e?.response?.status === 429) {
     return i18n.t({
       uz: 'Juda ko\'p xabar yubordingiz. Biroz kutib, qayta urining.',
-      kr: 'Жуда кўп хабар юбордингиз. Бироз кутиб, қайта уриниг.',
+      kr: 'Жуда кўп хабар юбордингиз. Бироз кутиб, қайта урининг.',
     })
   }
 
   return e?.data?.message
-    || i18n.t({ uz: 'Xatolik yuz berdi, qayta urining.', kr: 'Хатолик юз берди, қайта уриниг.' })
+    || i18n.t({ uz: 'Xatolik yuz berdi, qayta urining.', kr: 'Хатолик юз берди, қайта урининг.' })
 }
 
 // Oyna ochiq turganda sahifa orqadan siljimasin (PaymentSheet bilan bir xil).
