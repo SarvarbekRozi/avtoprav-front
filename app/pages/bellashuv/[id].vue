@@ -268,6 +268,7 @@ async function post(path: string, body?: any): Promise<DuelState | null> {
   }
 }
 
+const playRobot = () => post(`/duels/${state.value!.id}/robot`)
 const startRun = () => post(`/duels/${state.value!.id}/start`)
 
 /**
@@ -437,6 +438,11 @@ const resultTitle = computed(() => {
             </p>
 
             <div class="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
+              <!-- Kutishni xohlamagan — o'zi tanlasa doim ochiq "Avtoprav Robot" -->
+              <button type="button" class="stage-btn stage-btn-main" :disabled="busy" @click="playRobot">
+                <img src="/images/duel/robot-head.webp" alt="" class="w-7 h-7 -my-1 -ml-1">
+                {{ i18n.t({ uz: 'Robot bilan hozir o\'ynash', kr: 'Робот билан ҳозир ўйнаш' }) }}
+              </button>
               <button type="button" class="stage-btn" :disabled="busy" @click="cancel">
                 {{ i18n.t({ uz: 'Bekor qilish', kr: 'Бекор қилиш' }) }}
               </button>
