@@ -708,6 +708,11 @@ const resultTitle = computed(() => {
                           <AppIcon :name="r.opponent_correct ? 'check' : 'x'" :size="14" :style="{ color: r.opponent_correct ? 'var(--ok-ink)' : 'var(--danger-ink)' }" />
                         </span>
                       </div>
+                      <!-- AI tushuntirish: Premium'da izoh natija bilan birga keladi,
+                           bepulda qulf. Eski server javobida belgi yo'q — qulf. -->
+                      <AiExplain v-if="r.question" class="mt-2.5"
+                                 :uz="r.question.explanation_uz" :kr="r.question.explanation_kr"
+                                 :locked="result.explanations_locked !== false" />
                     </div>
                   </div>
                 </li>

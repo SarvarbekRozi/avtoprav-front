@@ -30,7 +30,13 @@ export interface DuelQuestion {
 
 export interface DuelReviewItem {
   position: number
-  question: (Omit<DuelQuestion, 'options'> & { id: number, options: { id: number, text: string, is_correct: boolean }[] }) | null
+  question: (Omit<DuelQuestion, 'options'> & {
+    id: number
+    options: { id: number, text: string, is_correct: boolean }[]
+    /** AI izoh — faqat Premium'ga keladi, aks holda null. */
+    explanation_uz?: string | null
+    explanation_kr?: string | null
+  }) | null
   my_option_id: number | null
   my_correct: boolean
   my_time_ms: number
@@ -44,6 +50,8 @@ export interface DuelResult {
   xp_awarded: number
   me: { correct: number, total_ms: number, showed_up?: boolean }
   opponent: { correct: number, total_ms: number, showed_up: boolean } | null
+  /** true — bepul hisob: izohlar yuborilmagan, AI tugmasi o'rniga qulf. */
+  explanations_locked?: boolean
   review: DuelReviewItem[]
 }
 

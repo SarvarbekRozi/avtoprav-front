@@ -180,6 +180,9 @@ const resultMeta = (r: 'win' | 'lose' | 'draw') => r === 'win'
       </div>
     </section>
 
+    <!-- Mehmon ismi: raqib "Mehmon" emas, ismini ko'rsin (faqat mehmonga) -->
+    <GuestNameCard class="mt-4 max-w-xl" />
+
     <!-- Xato / limit -->
     <div v-if="error || outOfDuels" class="notice mt-4" role="status">
       <GlossIcon :icon="outOfDuels || limitReached ? 'crown' : 'alert'" :tone="outOfDuels || limitReached ? 'gold' : 'rose'" :size="42" />

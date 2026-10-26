@@ -9,12 +9,54 @@ const route = useRoute()
 const i18n = useI18n()
 const { errorText, onSession, displayName } = useDuel()
 
-useHead({
+/* ── Havola oldindan ko'rinishi (Telegram, WhatsApp) ──────────────────────
+   Ularning boti sahifani SESSIYASIZ va JS'siz oladi, shuning uchun teglar
+   SSR'da, ommaviy kartochka endpointi orqali (auth talab qilmaydi) yoziladi.
+   `twitter:*` ham SHART: Telegram ularni og:* dan ustun qo'yadi — ilgari
+   nuxt.config'dagi umumiy twitter teglari qolib, havola "Avtoprav — YHQ
+   testlari onlayn" bo'lib chiqardi. */
+interface InviteCard {
+  host_name: string | null
+  open: boolean
+  question_count: number
+  seconds_per_question: number
+}
+
+const config = useRuntimeConfig()
+const routeCode = String(route.params.code || '').toUpperCase()
+const { data: card } = await useAsyncData(`duel-card-${routeCode}`, async () => {
+  try {
+    return await $fetch<InviteCard>(`${config.public.apiBase}/api/duels/invite/${encodeURIComponent(routeCode)}/card`, {
+      headers: { Accept: 'application/json' },
+      timeout: 4000,
+    })
+  }
+  catch { return null }
+})
+
+const shareTitle = computed(() => card.value?.host_name
+  ? `${card.value.host_name} sizni bellashuvga chaqiryapti!`
+  : 'Do‘stingiz sizni bellashuvga chaqiryapti!')
+const shareDescription = computed(() => {
+  const n = card.value?.question_count ?? 10
+  const s = card.value?.seconds_per_question ?? 20
+  return `Avtoprav onlayn bellashuvi: ikkalangizga bir xil ${n} ta YHQ savoli, har biriga ${s} soniya. Kim ko‘p topsa — o‘sha yutadi.`
+})
+const shareImage = 'https://avtoprav.uz/images/duel/invite-og.jpg'
+
+useSeoMeta({
   title: () => i18n.t({ uz: 'Bellashuvga taklif', kr: 'Беллашувга таклиф' }),
-  meta: [
-    { property: 'og:title', content: 'Avtoprav — Bellashuvga taklif' },
-    { property: 'og:description', content: '10 ta YHQ savoli, har biriga 20 soniya. Kim ko\'p topadi?' },
-  ],
+  description: shareDescription,
+  ogTitle: shareTitle,
+  ogDescription: shareDescription,
+  ogImage: shareImage,
+  ogImageWidth: 1200,
+  ogImageHeight: 630,
+  ogUrl: `https://avtoprav.uz/d/${routeCode}`,
+  twitterCard: 'summary_large_image',
+  twitterTitle: shareTitle,
+  twitterDescription: shareDescription,
+  twitterImage: shareImage,
 })
 
 interface Preview {
@@ -107,6 +149,9 @@ function initial(name: string) {
       <p v-if="preview.host?.trophies" class="mt-2 inline-flex items-center gap-1.5 text-sm font-medium" style="color: var(--text-2);">
         <img src="/images/duel/trophy.webp" alt="" class="w-5 h-auto"> {{ preview.host.trophies }} {{ i18n.t({ uz: 'kubok', kr: 'кубок' }) }}
       </p>
+
+      <!-- Mehmon qabul qilishdan oldin ismini yozsin — do'sti uni taniydi -->
+      <GuestNameCard class="mt-5 text-left" />
 
       <button type="button" class="btn-primary btn-lg w-full mt-6" :disabled="joining" @click="join">
         <AppIcon v-if="!joining" name="swords" :size="18" />
