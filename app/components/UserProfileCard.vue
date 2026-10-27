@@ -17,7 +17,8 @@ const isGuest = computed(() => auth.user?.is_guest ?? false)
 
 const displayName = computed(() => {
   if (!auth.user) return ''
-  if (auth.user.is_guest) return i18n.t({ uz: 'Mehmon', kr: 'Меҳмон' })
+  // Bellashuv uchun ism yozgan mehmon o'z ismini ko'rsin
+  if (auth.user.is_guest) return auth.user.full_name?.trim() || i18n.t({ uz: 'Mehmon', kr: 'Меҳмон' })
   return auth.user.full_name || auth.user.login
 })
 

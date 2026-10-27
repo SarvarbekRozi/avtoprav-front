@@ -67,7 +67,7 @@ const examHours = computed(() => examDaysLeft.value ? examDaysLeft.value * 24 : 
         <div class="flex-1 min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <h1 class="text-2xl font-semibold tracking-tightish text-ink-900">
-              {{ auth.user.is_guest ? i18n.t({ uz: 'Mehmon', kr: 'Меҳмон' }) : (auth.user.full_name || auth.user.login) }}
+              {{ auth.user.is_guest ? (auth.user.full_name?.trim() || i18n.t({ uz: 'Mehmon', kr: 'Меҳмон' })) : (auth.user.full_name || auth.user.login) }}
             </h1>
             <span v-if="auth.user.is_premium" class="badge-warn">
               <AppIcon name="spark" :size="10" /> Premium

@@ -93,7 +93,14 @@ onMounted(() => onSession(async () => {
   }
 }))
 
-async function join() {
+// Ismsiz mehmon qabul qilishdan oldin ismini yozadi — do'sti uni taniydi
+const nameGate = reactive(useGuestNameGate())
+
+function join() {
+  nameGate.guard(accept)
+}
+
+async function accept() {
   joining.value = true
   error.value = ''
   try {
@@ -150,8 +157,8 @@ function initial(name: string) {
         <img src="/images/duel/trophy.webp" alt="" class="w-5 h-auto"> {{ preview.host.trophies }} {{ i18n.t({ uz: 'kubok', kr: 'кубок' }) }}
       </p>
 
-      <!-- Mehmon qabul qilishdan oldin ismini yozsin — do'sti uni taniydi -->
-      <GuestNameCard class="mt-5 text-left" />
+      <GuestNameCard class="mt-5" />
+      <GuestNameModal :open="nameGate.open" @saved="nameGate.saved" @close="nameGate.cancel" />
 
       <button type="button" class="btn-primary btn-lg w-full mt-6" :disabled="joining" @click="join">
         <AppIcon v-if="!joining" name="swords" :size="18" />

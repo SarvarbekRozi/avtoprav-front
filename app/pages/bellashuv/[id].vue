@@ -297,7 +297,14 @@ async function onExit() {
   await navigateTo('/bellashuv')
 }
 
-async function startNew(kind: 'search' | 'invite') {
+// Ismsiz mehmon (oldingi o'yinini ismsiz boshlagan) yangisidan oldin ismini yozadi
+const nameGate = reactive(useGuestNameGate())
+
+function startNew(kind: 'search' | 'invite') {
+  nameGate.guard(() => beginNew(kind))
+}
+
+async function beginNew(kind: 'search' | 'invite') {
   busy.value = true
   actionError.value = ''
   limitReached.value = false
@@ -736,6 +743,7 @@ const resultTitle = computed(() => {
         </template>
       </div>
     </div>
+    <GuestNameModal :open="nameGate.open" @saved="nameGate.saved" @close="nameGate.cancel" />
   </ClientOnly>
 </template>
 

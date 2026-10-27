@@ -38,9 +38,16 @@ const used = computed(() => summary.value?.today.used ?? 0)
 const left = computed(() => limit.value === null ? null : Math.max(0, limit.value - used.value))
 const outOfDuels = computed(() => left.value === 0 && !summary.value?.open_duel_id)
 
-async function start(kind: 'search' | 'invite') {
+// Ismsiz mehmon avval ismini yozadi — raqib uni "Mehmon" emas, ismi bilan ko'rsin
+const nameGate = reactive(useGuestNameGate())
+
+function start(kind: 'search' | 'invite') {
   if (busy.value) return
   if (summary.value?.open_duel_id) return navigateTo(`/bellashuv/${summary.value.open_duel_id}`)
+  nameGate.guard(() => begin(kind))
+}
+
+async function begin(kind: 'search' | 'invite') {
   busy.value = kind
   error.value = ''
   limitReached.value = false
@@ -181,7 +188,8 @@ const resultMeta = (r: 'win' | 'lose' | 'draw') => r === 'win'
     </section>
 
     <!-- Mehmon ismi: raqib "Mehmon" emas, ismini ko'rsin (faqat mehmonga) -->
-    <GuestNameCard class="mt-4 max-w-xl" />
+    <GuestNameCard class="mt-4" />
+    <GuestNameModal :open="nameGate.open" @saved="nameGate.saved" @close="nameGate.cancel" />
 
     <!-- Xato / limit -->
     <div v-if="error || outOfDuels" class="notice mt-4" role="status">
