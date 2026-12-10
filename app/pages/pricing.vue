@@ -399,6 +399,9 @@ onMounted(async () => {
       </section>
     </div>
 
+    <!-- ── Promo kod + Telegram guruhidagi kunlik test (haftalik Premium sovg'asi) ── -->
+    <PromoQuizCard class="promo-quiz" />
+
     <!-- ── PASTKI: ishonch bloki ── -->
     <section class="card trust">
       <div class="trust-col">
@@ -787,6 +790,8 @@ onMounted(async () => {
 }
 
 /* ── Ishonch bloki ── */
+.promo-quiz { margin-top: 1.5rem; }
+
 .trust {
   margin-top: 1.5rem;
   padding: 1.35rem 1.5rem;
