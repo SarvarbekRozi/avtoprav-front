@@ -594,6 +594,7 @@ function imgState(id: number) {
 
 function onImgLoad(id: number) {
   imgStatus.value = { ...imgStatus.value, [id]: 'ok' }
+  if (currentItem.value?.question.id === id) preloadAhead(currentPosition.value)
 }
 
 function onImgError(id: number) {
@@ -617,30 +618,26 @@ function retryImage(id: number) {
   imgStatus.value = { ...imgStatus.value, [id]: 'loading' }
 }
 
-/**
- * Keyingi ikkita savolning rasmini FONDA oldindan yuklaymiz.
- *
- * Savollar allaqachon bitta so'rovda kelgan, lekin rasm faqat ekranga
- * chiqqanda so'ralardi — sekin internetda har o'tishda noldan kutish.
- * Foydalanuvchi joriy savolni o'qiyotgan vaqtda keyingilari tayyor bo'ladi.
- */
+/** Joriy rasm tayyor bo‘lgach, navbatdagi bitta rasmni past ustuvorlikda yuklaymiz. */
 function preloadAhead(pos: number) {
   if (!import.meta.client) return
-  for (let i = 1; i <= 2; i++) {
-    const url = questions.value.find(q => q.position === pos + i)?.question.image
-    if (!url || preloaded.has(url)) continue
-    preloaded.add(url)
-    const img = new Image()
-    img.decoding = 'async'
-    img.src = url
-  }
+  const current = questions.value.find(q => q.position === pos)
+  const url = questions.value.find(q => q.position === pos + 1)?.question.image
+  if (!url || url === current?.question.image || preloaded.has(url)) return
+
+  preloaded.add(url)
+  const img = new Image()
+  img.decoding = 'async'
+  img.fetchPriority = 'low'
+  img.onerror = () => { preloaded.delete(url) }
+  img.src = url
 }
 
-// `questions.length` ham kuzatiladi: savollar kelishidan oldin `currentPosition`
-// allaqachon 1 bo'lishi mumkin va faqat unga qarash birinchi juftlikni o'tkazib yuborardi.
 watch(
-  [currentPosition, () => questions.value.length],
-  ([pos]) => preloadAhead(pos as number),
+  [currentPosition, currentItem, () => questions.value.length],
+  ([pos, item]) => {
+    if (item && (!item.question.image || imgState(item.question.id) === 'ok')) preloadAhead(pos)
+  },
   { immediate: true },
 )
 
