@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NewYearSnow from '~/components/NewYearSnow.vue'
 import type { Tone } from '~/composables/useTone'
 
 definePageMeta({ middleware: 'auth' })
@@ -133,6 +134,7 @@ const tiles = computed<{ icon: string, tone: Tone, title: string, sub: string, t
        satr uzunligi haddan oshmasligi uchun. -->
   <div v-if="auth.user" class="mx-auto w-full max-w-[1800px] px-4 sm:px-6 lg:px-8 xl:px-10 pb-16 md:pb-12">
     <OnboardingModal />
+    <NewYearSnow />
 
     <!-- ══ MOBIL (< md) ══
          Maketda AI tavsiyagacha bo'lgan qism butunlay boshqa tartibda: sarlavha
