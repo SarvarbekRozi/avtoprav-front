@@ -43,6 +43,7 @@ const { data: stats } = useAsyncData('pricing-stats',
   () => apiFetch<{
     proof: { count: number, window: 'day' | 'week' } | null
     activity: { learners_7d: number, tests_today: number } | null
+    content?: { tickets: number, questions: number }
   }>('/pricing/stats'),
   { default: () => ({ proof: null, activity: null }), server: false, lazy: true })
 
@@ -76,7 +77,9 @@ const socialProof = computed<{ count: string, text: string } | null>(() => {
  */
 const FREE_TICKETS = 5
 const FREE_TOPICS = 1
-const ALL_TICKETS = 63
+/** Biletlar soni bazadan (`/pricing/stats` → content.tickets); kelguncha zaxira son. */
+const ALL_TICKETS_FALLBACK = 67
+const allTickets = computed(() => stats.value?.content?.tickets || ALL_TICKETS_FALLBACK)
 
 const rows = computed(() => [
   {
@@ -93,11 +96,11 @@ const rows = computed(() => [
     icon: 'ticket', tone: 'primary',
     title: i18n.t({ uz: 'Rasmiy biletlar', kr: 'Расмий билетлар' }),
     desc: i18n.t({
-      uz: `Har biri 20 savol — jami ${ALL_TICKETS} ta bilet`,
-      kr: `Ҳар бири 20 савол — жами ${ALL_TICKETS} та билет`,
+      uz: `Har biri 20 savol — jami ${allTickets.value} ta bilet`,
+      kr: `Ҳар бири 20 савол — жами ${allTickets.value} та билет`,
     }),
     free: i18n.t({ uz: `${FREE_TICKETS} ta`, kr: `${FREE_TICKETS} та` }),
-    premiumText: i18n.t({ uz: `${ALL_TICKETS} ta`, kr: `${ALL_TICKETS} та` }),
+    premiumText: i18n.t({ uz: `${allTickets.value} ta`, kr: `${allTickets.value} та` }),
   },
   {
     icon: 'book', tone: 'ok',
@@ -305,7 +308,7 @@ onMounted(async () => {
 
               <td class="cmp-prem">
                 <!-- Ba'zi qatorlarda Premium tomonda ham SON turadi
-                     ("63 ta", "Barchasi") — ✓ dan aniqroq -->
+                     ("67 ta", "Barchasi") — ✓ dan aniqroq -->
                 <span v-if="r.premiumText" class="cmp-limit cmp-limit-prem">{{ r.premiumText }}</span>
                 <template v-else>
                   <AppIcon name="check-circle" :size="20" class="cmp-yes" aria-hidden="true" />

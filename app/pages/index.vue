@@ -95,7 +95,7 @@ const tiles = computed<{ icon: string, tone: Tone, title: string, sub: string, t
   {
     icon: 'ticket', tone: 'sky', to: '/tickets',
     title: i18n.t({ uz: 'Biletlar', kr: 'Билетлар' }),
-    sub: i18n.t({ uz: 'Rasmiy 63 ta bilet bo\'yicha mashq', kr: 'Расмий 63 та билет бўйича машқ' }),
+    sub: i18n.t({ uz: 'Barcha rasmiy biletlar bo\'yicha mashq', kr: 'Барча расмий билетлар бўйича машқ' }),
   },
   {
     icon: 'book', tone: 'emerald', to: '/topics',
