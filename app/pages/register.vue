@@ -57,7 +57,10 @@ function onPhoneInput(event: Event) {
   const el = event.target as HTMLInputElement
   const digitsAfterCaret = el.value.slice(el.selectionStart ?? el.value.length).replace(/\D/g, '').length
 
-  form.phone = formatUzPhone(el.value)
+  // 9 tadan ortig'i yozilmaydi. Oxirini KESMAYMIZ, o'zgarishning o'zini rad
+  // etamiz: o'rtaga tushgan ortiqcha raqam to'g'ri raqamni buzib qo'yardi.
+  // `maxlength` yaramaydi — u nusxalangan "+998 90 …" ni yarmida kesadi.
+  if (uzPhoneDigits(el.value).length <= UZ_PHONE_LENGTH) form.phone = formatUzPhone(el.value)
   // Natija o'zgarmagan bo'lsa (harf yozildi) Vue maydonni qayta chizmaydi.
   el.value = form.phone
 
