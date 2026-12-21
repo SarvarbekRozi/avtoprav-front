@@ -48,6 +48,28 @@ const lostSession = computed(() =>
 
 const SHOWN_FIELDS = ['login', 'full_name', 'phone', 'password', 'password_confirmation']
 
+/**
+ * Telefon maydoni: harflar kirmaydi, raqamlar "90 123 45 67" ko'rinishida
+ * guruhlanadi. Kursor RAQAMLAR SONI bo'yicha tiklanadi — aks holda o'rtadagi
+ * raqamni tuzatganda har bosishda oxiriga sakrab ketardi.
+ */
+function onPhoneInput(event: Event) {
+  const el = event.target as HTMLInputElement
+  const digitsAfterCaret = el.value.slice(el.selectionStart ?? el.value.length).replace(/\D/g, '').length
+
+  form.phone = formatUzPhone(el.value)
+  // Natija o'zgarmagan bo'lsa (harf yozildi) Vue maydonni qayta chizmaydi.
+  el.value = form.phone
+
+  let caret = el.value.length
+  for (let left = digitsAfterCaret; caret > 0 && left > 0; caret--) {
+    if (/\d/.test(el.value[caret - 1]!)) left--
+  }
+  el.setSelectionRange(caret, caret)
+
+  if (errors.value.phone) delete errors.value.phone
+}
+
 async function submit() {
   // Ikki marta tez bosishdan qo'riqchi — tugmada `disabled` emas
   // `aria-disabled` ishlatiladi (fokus yo'qolmasligi uchun).
@@ -55,8 +77,21 @@ async function submit() {
 
   errors.value = {}
   error.value = ''
+
+  // Telefon ixtiyoriy, lekin yozilgan bo'lsa to'liq va to'g'ri bo'lishi kerak.
+  const phone = form.phone ? toUzPhone(form.phone) : ''
+  if (phone === null) {
+    errors.value = {
+      phone: [i18n.t({
+        uz: 'Telefon raqamni to\'liq kiriting: +998 90 123 45 67',
+        kr: 'Телефон рақамни тўлиқ киритинг: +998 90 123 45 67',
+      })],
+    }
+    return
+  }
+
   try {
-    const payload = { ...form, locale: i18n.locale.value }
+    const payload = { ...form, phone, locale: i18n.locale.value }
     if (isUpgrade.value) await auth.completeRegistration(payload)
     else await auth.register(payload)
     await navigateTo(safeRedirect(route.query.redirect))
@@ -196,10 +231,14 @@ watch(errors, (next) => {
               <label for="phone" class="field-label">
                 {{ i18n.t({ uz: 'Telefon', kr: 'Телефон' }) }}
               </label>
-              <input id="phone" v-model="form.phone" autocomplete="tel" inputmode="tel"
-                     :aria-invalid="!!errors.phone"
-                     :aria-describedby="errors.phone ? 'phone-err' : undefined"
-                     placeholder="+998 90 123 45 67" class="field" />
+              <div class="relative">
+                <span id="phone-prefix" class="field-prefix">+998</span>
+                <input id="phone" :value="form.phone" type="tel" autocomplete="tel" inputmode="tel"
+                       :aria-invalid="!!errors.phone"
+                       :aria-describedby="errors.phone ? 'phone-prefix phone-err' : 'phone-prefix'"
+                       placeholder="90 123 45 67" class="field field-phone"
+                       @input="onPhoneInput" />
+              </div>
               <p v-if="errors.phone" id="phone-err" class="field-err" role="alert">{{ errors.phone[0] }}</p>
             </div>
 
@@ -378,6 +417,17 @@ watch(errors, (next) => {
   left: 0.875rem;
   transform: translateY(-50%);
   color: var(--text-4);
+  pointer-events: none;
+}
+/* Telefon oldidagi o'zgarmas +998 */
+.field-phone { padding-left: 3.75rem; }
+.field-prefix {
+  position: absolute;
+  top: 50%;
+  left: 0.875rem;
+  transform: translateY(-50%);
+  font-size: 15px;
+  color: var(--text-1);
   pointer-events: none;
 }
 .field:focus {
