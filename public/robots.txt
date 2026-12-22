@@ -3,7 +3,9 @@ Allow: /
 
 # Shaxsiy / foydalanuvchi sahifalarini indekslash shart emas
 Disallow: /me/
-Disallow: /test/play/
-Disallow: /test/result/
+Disallow: /test/
+Disallow: /avtomaktab/
+# Sayt serverining ichki ma'lumot manzillari (/savollar sahifalari uchun)
+Disallow: /api/
 
 Sitemap: https://avtoprav.uz/sitemap.xml

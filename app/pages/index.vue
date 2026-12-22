@@ -253,6 +253,11 @@ const tiles = computed<{ icon: string, tone: Tone, title: string, sub: string, t
          style="color: var(--text-3);">
         {{ i18n.t({ uz: 'Taklif va murojaatlar uchun', kr: 'Таклиф ва мурожаатлар учун' }) }} — @avtoprav_admin
       </a>
+      <nav class="flex flex-wrap justify-center gap-x-4 gap-y-1 text-xs" style="color: var(--text-3);"
+           :aria-label="i18n.t({ uz: 'Ochiq bo\'limlar', kr: 'Очиқ бўлимлар' })">
+        <NuxtLink to="/savollar" class="py-1.5 hover:underline">{{ i18n.t({ uz: 'Imtihon savollari va javoblari', kr: 'Имтиҳон саволлари ва жавоблари' }) }}</NuxtLink>
+        <NuxtLink to="/belgilar" class="py-1.5 hover:underline">{{ i18n.t({ uz: 'Yo\'l belgilari', kr: 'Йўл белгилари' }) }}</NuxtLink>
+      </nav>
     </div>
   </div>
 
@@ -276,6 +281,14 @@ const tiles = computed<{ icon: string, tone: Tone, title: string, sub: string, t
         </svg>
         {{ i18n.t({ uz: 'Yuklanmoqda...', kr: 'Юкланмоқда...' }) }}
       </div>
+      <!-- Ochiq bo'limlarga havolalar — server HTML'ida bosh sahifadan
+           /savollar va /belgilar ga yagona yo'l shu (dashboard faqat brauzerda chiziladi). -->
+      <nav class="mt-6 flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm font-medium"
+           :aria-label="i18n.t({ uz: 'Ochiq bo\'limlar', kr: 'Очиқ бўлимлар' })" style="color: var(--text-2);">
+        <NuxtLink to="/savollar" class="hover:underline">{{ i18n.t({ uz: 'Imtihon savollari va javoblari', kr: 'Имтиҳон саволлари ва жавоблари' }) }}</NuxtLink>
+        <NuxtLink to="/savollar#biletlar" class="hover:underline">{{ i18n.t({ uz: 'Biletlar', kr: 'Билетлар' }) }}</NuxtLink>
+        <NuxtLink to="/belgilar" class="hover:underline">{{ i18n.t({ uz: 'Yo\'l belgilari', kr: 'Йўл белгилари' }) }}</NuxtLink>
+      </nav>
     </div>
   </div>
 </template>

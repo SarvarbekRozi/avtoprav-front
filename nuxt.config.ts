@@ -78,6 +78,10 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    // Faqat SERVERDA (brauzerga chiqmaydi). Backenddagi SSR_API_KEY bilan bir xil
+    // bo'lishi SHART — /savollar sahifalari savollar bazasini shu kalit bilan oladi
+    // (server/utils/questionBank.ts). Serverda: NUXT_SSR_API_KEY=...
+    ssrApiKey: process.env.NUXT_SSR_API_KEY || '',
     public: {
       apiBase: process.env.NUXT_PUBLIC_API_BASE || 'https://admin.avtoprav.uz',
       // Ijtimoiy kirish (Google / Telegram). Skriptlar sahifa ochilganda EMAS,
@@ -125,6 +129,20 @@ export default defineNuxtConfig({
         to: 'https://play.google.com/store/apps/details?id=uz.avtoprav.avtoprav&referrer=utm_source%3Dinstagram%26utm_medium%3Dcpc%26utm_campaign%3Dplay_2026_10',
         statusCode: 302,
       },
+    },
+  },
+
+  hooks: {
+    /**
+     * Ochiq savol sahifalarining kirill nusxasi: /savollar/... → /kr/savollar/...
+     * Sahifa fayli bitta, til manzildan olinadi (useSeoLang). Google uchun har
+     * yozuv o'z manzilida bo'lishi kerak — cookie'dagi til botga ko'rinmaydi.
+     */
+    'pages:extend'(pages) {
+      const kirill = pages
+        .filter(p => p.path === '/savollar' || p.path.startsWith('/savollar/'))
+        .map(p => ({ ...p, name: `kr-${String(p.name)}`, path: `/kr${p.path}` }))
+      pages.push(...kirill)
     },
   },
 

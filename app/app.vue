@@ -1,5 +1,14 @@
 <script setup lang="ts">
 const theme = useTheme()
+const route = useRoute()
+
+// Har sahifada canonical — so'rov parametrlarisiz va doim https://avtoprav.uz
+// domenida. www.avtoprav.uz ham shu sahifani beradi; usiz Google ikkalasini
+// alohida, takroriy sahifa deb hisoblaydi. /savollar sahifalari buni o'zining
+// (shu `key` bilan) almashtiradi.
+useHead(() => ({
+  link: [{ key: 'canonical', rel: 'canonical', href: `${SEO_SITE}${route.path === '/' ? '/' : route.path.replace(/\/+$/, '')}` }],
+}))
 
 // Apply class on html during SSR + client (no flash)
 useHead(() => ({
