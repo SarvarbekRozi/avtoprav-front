@@ -8,9 +8,11 @@
 const props = defineProps<{
   open: boolean
   tariff: { id: string, price: string, perDay: string, period: { uz: string, kr: string } } | null
+  /** Avtomaktab tarifi: `perDay` o'rnida bir o'quvchi narxi, natija — Premium emas, joylar. */
+  school?: boolean
 }>()
 
-const emit = defineEmits<{ close: [], paid: [] }>()
+const emit = defineEmits<{ close: [], paid: [], sent: [], activated: [] }>()
 
 const i18n = useI18n()
 const auth = useAuthStore()
@@ -25,7 +27,11 @@ const card = ref<{ number: string, holder: string | null } | null>(null)
 const cardLoaded = ref(false)
 const copied = ref(false)
 
-const included = computed(() => [
+const included = computed(() => props.school ? [
+  i18n.t({ uz: 'Har bir o\'quvchiga to\'liq Premium', kr: 'Ҳар бир ўқувчига тўлиқ Премиум' }),
+  i18n.t({ uz: 'O\'quvchilarni o\'zingiz qo\'shasiz', kr: 'Ўқувчиларни ўзингиз қўшасиз' }),
+  i18n.t({ uz: 'Har birining natijasi ko\'rinib turadi', kr: 'Ҳар бирининг натижаси кўриниб туради' }),
+] : [
   i18n.t({ uz: 'Cheksiz test — kunlik cheklov yo\'q', kr: 'Чексиз тест — кунлик чеклов йўқ' }),
   i18n.t({ uz: 'Imtihon rejimi — vaqt bilan mashq', kr: 'Имтиҳон режими — вақт билан машқ' }),
   i18n.t({ uz: 'Xatolaringiz ustida alohida ishlash', kr: 'Хатоларингиз устида алоҳида ишлаш' }),
@@ -45,6 +51,13 @@ async function loadCard() {
   }
 }
 
+/** Buyurtma ochadigan so'rov — shaxsiy va avtomaktab tarifida manzil boshqa. */
+function createOrder<T>(method: 'payme' | 'manual'): Promise<T> {
+  return props.school
+    ? apiFetch<T>('/school/orders', { method: 'POST', body: { tariff_id: Number(props.tariff!.id), method } })
+    : apiFetch<T>('/me/subscribe', { method: 'POST', body: { tariff: props.tariff!.id, method } })
+}
+
 function needsRegister(): boolean {
   return !auth.user || !!auth.user.is_guest
 }
@@ -56,9 +69,7 @@ async function payWithPayme() {
   loading.value = true
   error.value = ''
   try {
-    const res = await apiFetch<{ pay_url: string }>('/me/subscribe', {
-      method: 'POST', body: { tariff: props.tariff.id, method: 'payme' },
-    })
+    const res = await createOrder<{ pay_url: string }>('payme')
     emit('paid')
     window.location.href = res.pay_url
   }
@@ -89,15 +100,15 @@ async function confirmManual() {
   loading.value = true
   error.value = ''
   try {
-    const res = await apiFetch<{ order_id: number }>('/me/subscribe', {
-      method: 'POST', body: { tariff: props.tariff.id, method: 'manual' },
-    })
+    const res = await createOrder<{ order_id: number }>('manual')
     activated.value = false
     view.value = 'sent'
     // Oyna yopilsa ham kuzatuv davom etsin: admin ko'pincha kechroq
     // tasdiqlaydi va pastdagi poll faqat ~2 daqiqa ishlaydi.
     // Qarang: plugins/premium-watch.client.ts
-    setPendingOrder(res.order_id)
+    // Avtomaktab to'lovini kabinetning o'zi kuzatadi: u yerda Premium yoqilmaydi.
+    if (props.school) emit('sent')
+    else setPendingOrder(res.order_id)
     pollOrder(res.order_id, ++pollToken)
   }
   catch (e: any) {
@@ -122,9 +133,12 @@ async function pollOrder(orderId: number, token: number) {
       const s = await apiFetch<{ is_paid: boolean }>(`/me/orders/${orderId}`)
       if (s.is_paid) {
         if (token !== pollToken) return
-        clearPendingOrder()
-        await auth.fetchMe()
+        if (!props.school) {
+          clearPendingOrder()
+          await auth.fetchMe()
+        }
         activated.value = true
+        emit('activated')
         return
       }
     }
@@ -185,7 +199,9 @@ onBeforeUnmount(() => {
 
             <!-- Sarlavha: tarif + narx (sent holatida yashiriladi) -->
             <template v-if="view !== 'sent'">
-              <div class="text-xs font-semibold uppercase tracking-[0.14em]" style="color: var(--text-4)">Premium</div>
+              <div class="text-xs font-semibold uppercase tracking-[0.14em]" style="color: var(--text-4)">
+                {{ school ? i18n.t({ uz: 'Avtomaktab tarifi', kr: 'Автомактаб тарифи' }) : 'Premium' }}
+              </div>
               <div class="mt-1 flex items-baseline justify-between gap-3">
                 <span class="text-xl font-semibold tracking-tightish text-ink-900">{{ i18n.t(tariff.period) }}</span>
                 <span class="flex items-baseline gap-1">
@@ -194,7 +210,8 @@ onBeforeUnmount(() => {
                 </span>
               </div>
               <div class="text-right text-2xs" style="color: var(--text-4)">
-                ≈ {{ tariff.perDay }} {{ i18n.t({ uz: 'so\'m / kun', kr: 'сўм / кун' }) }}
+                <template v-if="school">{{ i18n.t({ uz: `Bir o'quvchiga ${tariff.perDay} so'm`, kr: `Бир ўқувчига ${tariff.perDay} сўм` }) }}</template>
+                <template v-else>≈ {{ tariff.perDay }} {{ i18n.t({ uz: 'so\'m / kun', kr: 'сўм / кун' }) }}</template>
               </div>
             </template>
 
@@ -322,16 +339,23 @@ onBeforeUnmount(() => {
                 </div>
                 <div class="mt-4 text-lg font-semibold text-ink-900">
                   {{ activated
-                    ? i18n.t({ uz: 'Premium yoqildi! 🎉', kr: 'Премиум ёқилди! 🎉' })
+                    ? school ? i18n.t({ uz: 'Joylar ochildi! 🎉', kr: 'Жойлар очилди! 🎉' }) : i18n.t({ uz: 'Premium yoqildi! 🎉', kr: 'Премиум ёқилди! 🎉' })
                     : i18n.t({ uz: 'So\'rovingiz yuborildi', kr: 'Сўровингиз юборилди' }) }}
                 </div>
                 <p class="mt-2 text-sm leading-relaxed" style="color: var(--text-3)">
+                  <template v-if="school">
+                    {{ activated
+                      ? i18n.t({ uz: 'Endi o\'quvchilarni qo\'shishingiz mumkin.', kr: 'Энди ўқувчиларни қўшишингиз мумкин.' })
+                      : i18n.t({ uz: 'Admin to\'lovni tekshirib, joylarni ochadi. Tasdiqlangach, ular kabinetingizda paydo bo\'ladi.', kr: 'Админ тўловни текшириб, жойларни очади. Тасдиқлангач, улар кабинетингизда пайдо бўлади.' }) }}
+                  </template>
+                  <template v-else>
                   {{ activated
                     ? i18n.t({ uz: 'Endi cheksiz mashq qilishingiz mumkin.', kr: 'Энди чексиз машқ қилишингиз мумкин.' })
                     : i18n.t({
                       uz: 'Admin to\'lovni tekshirib, Premiumni yoqadi. Tasdiqlangach, shu yerda va (Telegram ulangan bo\'lsa) botда xabar olasiz.',
                       kr: 'Админ тўловни текшириб, Премиумни ёқади. Тасдиқлангач, шу ерда ва (Телеграм уланган бўлса) ботда хабар оласиз.'
                     }) }}
+                  </template>
                 </p>
                 <button type="button" class="sheet-primary mt-6" @click="close">
                   {{ i18n.t({ uz: 'Yopish', kr: 'Ёпиш' }) }}

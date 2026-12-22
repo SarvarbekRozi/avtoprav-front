@@ -193,6 +193,14 @@
   }
   .btn-secondary:hover { filter: brightness(0.92); }
 
+  /* Brend ko'ki — sahifadagi asosiy amal */
+  .btn-brand {
+    @apply btn h-11 px-5 font-semibold;
+    background: var(--primary-strong);
+    color: var(--primary-contrast);
+  }
+  .btn-brand:hover:not(:disabled) { filter: brightness(1.08); }
+
   .btn-ghost { @apply btn; color: var(--text-2); }
   .btn-ghost:hover { background: var(--surface-inset); color: var(--text-1); }
 

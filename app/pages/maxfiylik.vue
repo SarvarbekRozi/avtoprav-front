@@ -102,6 +102,10 @@ const sections: LegalSection[] = [
           uz: 'Telegram guruhidagi kunlik testda — Telegram\'dagi ismingiz va natijangiz.',
           kr: 'Telegram гуруҳидаги кунлик тестда — Telegram\'даги исмингиз ва натижангиз.',
         },
+        {
+          uz: 'Hisobingizni avtomaktab ochib bergan bo\'lsa, u ismingiz, loginingiz, test natijalaringiz, tayyorligingiz va oxirgi mashq kuningizni ko\'radi.',
+          kr: 'Ҳисобингизни автомактаб очиб берган бўлса, у исмингиз, логинингиз, тест натижаларингиз, тайёрлигингиз ва охирги машқ кунингизни кўради.',
+        },
       ] },
       {
         uz: 'Elektron pochta, telefon raqami va to\'lov ma\'lumotlari hech qachon boshqa foydalanuvchilarga ko\'rsatilmaydi.',
@@ -178,7 +182,7 @@ const sections: LegalSection[] = [
   <LegalDoc
     :eyebrow="{ uz: 'Huquqiy ma\'lumot', kr: 'Ҳуқуқий маълумот' }"
     :title="{ uz: 'Maxfiylik siyosati', kr: 'Махфийлик сиёсати' }"
-    :updated="{ uz: 'Oxirgi yangilanish: 2026-yil 26-sentabr', kr: 'Охирги янгиланиш: 2026 йил 26 сентябр' }"
+    :updated="{ uz: 'Oxirgi yangilanish: 2026-yil 21-dekabr', kr: 'Охирги янгиланиш: 2026 йил 21 декабр' }"
     :intro="{
       uz: 'Avtoprav — haydovchilik guvohnomasi imtihoniga tayyorlanish xizmati (avtoprav.uz sayti, Android ilovasi va Telegram bot). Ushbu siyosat qanday ma\'lumotlarni yig\'ishimiz, ulardan nima uchun foydalanishimiz va ularni qanday himoya qilishimizni tushuntiradi.',
       kr: 'Avtoprav — ҳайдовчилик гувоҳномаси имтиҳонига тайёрланиш хизмати (avtoprav.uz сайти, Android иловаси ва Telegram бот). Ушбу сиёсат қандай маълумотларни йиғишимиз, улардан нима учун фойдаланишимиз ва уларни қандай ҳимоя қилишимизни тушунтиради.',

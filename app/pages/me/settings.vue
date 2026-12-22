@@ -126,6 +126,17 @@ async function logout() {
         </div>
       </div>
 
+      <!-- Avtomaktab o'quvchisi natijalarini kim ko'rishini bilishi kerak -->
+      <div v-if="auth.user.school?.role === 'student'" class="card p-6">
+        <div class="flex items-center gap-2 mb-2">
+          <AppIcon name="graduation" :size="18" class="text-ink-500" />
+          <div class="text-base font-semibold text-ink-900">{{ auth.user.school.name }}</div>
+        </div>
+        <p class="text-sm leading-relaxed" style="color: var(--text-3);">
+          {{ i18n.t({ uz: 'Premiumni avtomaktabingiz ochib bergan. U test natijalaringiz, tayyorligingiz va oxirgi mashq kuningizni ko\'radi.', kr: 'Премиумни автомактабингиз очиб берган. У тест натижаларингиз, тайёрлигингиз ва охирги машқ кунингизни кўради.' }) }}
+        </p>
+      </div>
+
       <!-- Contact / Telegram channel -->
       <div class="card p-6">
         <div class="flex items-center gap-2 mb-4">

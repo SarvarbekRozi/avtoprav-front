@@ -111,6 +111,8 @@ export default defineNuxtConfig({
     '/test/play/**': { ssr: false },
     '/test/result/**': { ssr: false },
     '/pricing': { ssr: false },
+    '/avtomaktab': { ssr: false },
+    '/avtomaktab/**': { ssr: false },
 
     // Reklama havolasi → Google Play. Meta "Traffic" kampaniyasida play.google.com
     // manzilini to'g'ridan-to'g'ri qabul qilmaydi (u faqat Meta'da ro'yxatdan

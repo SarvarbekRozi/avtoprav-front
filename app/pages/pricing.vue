@@ -405,6 +405,16 @@ onMounted(async () => {
     <!-- ── Promo kod + Telegram guruhidagi kunlik test (haftalik Premium sovg'asi) ── -->
     <PromoQuizCard class="promo-quiz" />
 
+    <!-- ── Avtomaktablar uchun alohida tariflar ── -->
+    <NuxtLink to="/avtomaktab" class="card school-link">
+      <span class="tile tile-primary"><AppIcon name="graduation" :size="18" /></span>
+      <span class="min-w-0 flex-1">
+        <span class="school-link-title">{{ i18n.t({ uz: 'Avtomaktabmisiz?', kr: 'Автомактабмисиз?' }) }}</span>
+        <span class="school-link-desc">{{ i18n.t({ uz: 'Guruh uchun arzonroq tarif va o\'quvchilar statistikasi', kr: 'Гуруҳ учун арзонроқ тариф ва ўқувчилар статистикаси' }) }}</span>
+      </span>
+      <AppIcon name="arrow" :size="17" />
+    </NuxtLink>
+
     <!-- ── PASTKI: ishonch bloki ── -->
     <section class="card trust">
       <div class="trust-col">
@@ -794,6 +804,11 @@ onMounted(async () => {
 
 /* ── Ishonch bloki ── */
 .promo-quiz { margin-top: 1.5rem; }
+
+.school-link { display: flex; align-items: center; gap: 0.9rem; margin-top: 1.5rem; padding: 1rem 1.35rem; color: var(--primary-ink); transition: border-color .15s; }
+.school-link:hover { border-color: var(--primary); }
+.school-link-title { display: block; font-size: 0.9375rem; font-weight: 700; color: var(--text-1); }
+.school-link-desc { display: block; margin-top: 0.1rem; font-size: 0.8125rem; line-height: 1.4; color: var(--text-3); }
 
 .trust {
   margin-top: 1.5rem;

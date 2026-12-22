@@ -42,6 +42,9 @@ watch(collapsed, (v) => {
 const navLinks = computed(() => {
   if (!auth.user) return []
   return [
+    ...(auth.user.school?.role === 'owner'
+      ? [{ to: '/avtomaktab', icon: 'graduation', label: i18n.t({ uz: 'Avtomaktabim', kr: 'Автомактабим' }) }]
+      : []),
     { to: '/',                icon: 'home',   label: i18n.t({ uz: 'Bosh sahifa',     kr: 'Бош саҳифа' }) },
     { to: '/test/start/exam', icon: 'exam',   label: i18n.t({ uz: 'Imtihon',         kr: 'Имтиҳон' }) },
     { to: '/tickets',         icon: 'ticket', label: i18n.t({ uz: 'Biletlar',        kr: 'Билетлар' }) },

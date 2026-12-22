@@ -20,6 +20,8 @@ export interface AuthUser {
   duel_trophies?: number
   exam_date: string | null
   exam_days_left: number | null
+  /** Avtomaktab egasi yoki o'quvchisi; bog'lanmagan bo'lsa `null`. */
+  school?: { role: 'owner' | 'student', name: string } | null
 }
 
 /** Google / Telegram kirish javobi — /auth/login bilan bir xil + `is_new`. */
