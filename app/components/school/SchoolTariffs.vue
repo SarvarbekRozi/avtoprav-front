@@ -65,6 +65,7 @@ function pick(t: SchoolTariff) {
         </p>
         <ul class="st-list">
           <li><AppIcon name="check" :size="15" />{{ i18n.t({ uz: `Har bir o'quvchiga ${t.days} kun to'liq Premium`, kr: `Ҳар бир ўқувчига ${t.days} кун тўлиқ Премиум` }) }}</li>
+          <li><AppIcon name="check" :size="15" />{{ i18n.t({ uz: `Sizga ham ${t.days} kun Premium`, kr: `Сизга ҳам ${t.days} кун Премиум` }) }}</li>
           <li><AppIcon name="check" :size="15" />{{ i18n.t({ uz: 'Kunlar o\'quvchi qo\'shilgan kundan sanaladi', kr: 'Кунлар ўқувчи қўшилган кундан саналади' }) }}</li>
           <li><AppIcon name="check" :size="15" />{{ i18n.t({ uz: 'Ishlatilmagan joylar kuymaydi', kr: 'Ишлатилмаган жойлар куймайди' }) }}</li>
         </ul>
