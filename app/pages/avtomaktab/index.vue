@@ -187,6 +187,10 @@ const benefits = computed(() => [
         <div class="min-w-0 flex-1 basis-64">
           <h1 class="page-title">
             {{ cabinet.school.name }}
+            <!-- schools:demo bilan yaratilgan savdo namunasi: ma'lumotlar o'ylab topilgan. -->
+            <span v-if="cabinet.school.is_demo" class="demo-badge" :title="i18n.t({ uz: 'O\'quvchilar va natijalar o\'ylab topilgan', kr: 'Ўқувчилар ва натижалар ўйлаб топилган' })">
+              {{ i18n.t({ uz: 'Namuna', kr: 'Намуна' }) }}
+            </span>
             <button type="button" class="edit" :aria-label="i18n.t({ uz: 'Avtomaktab nomini o\'zgartirish', kr: 'Автомактаб номини ўзгартириш' })" @click="startEdit">
               <AppIcon name="settings" :size="17" />
             </button>
@@ -333,6 +337,7 @@ const benefits = computed(() => [
 <style scoped>
 .page-title { font-size: 1.625rem; font-weight: 700; letter-spacing: -0.025em; line-height: 1.2; color: var(--text-1); overflow-wrap: anywhere; }
 .landing-title { font-size: clamp(1.75rem, 1.2rem + 2.2vw, 2.75rem); font-weight: 800; line-height: 1.1; text-wrap: balance; }
+.demo-badge { display: inline-block; margin-left: 0.4rem; padding: 0.2rem 0.6rem; vertical-align: middle; border-radius: 999px; font-size: 0.75rem; font-weight: 700; letter-spacing: 0; color: var(--warn-ink); background: var(--warn-soft); }
 .edit { display: inline-grid; place-items: center; width: 2.25rem; height: 2.25rem; vertical-align: middle; border-radius: 0.625rem; color: var(--text-4); }
 .edit:hover { background: var(--surface-inset); color: var(--text-1); }
 

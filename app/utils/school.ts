@@ -25,7 +25,7 @@ export interface SchoolPackage {
 }
 
 export interface SchoolCabinet {
-  school: { id: number, name: string, phone: string | null }
+  school: { id: number, name: string, phone: string | null, is_demo?: boolean }
   seats: SchoolSeats
   /** Kartaga o'tkazilgan, admin hali tasdiqlamagan to'lov. */
   pending_order: { id: number, amount: number, seats: number, created_at: string } | null
