@@ -46,7 +46,20 @@ const isUpgrade = computed(() => {
 const lostSession = computed(() =>
   !isUpgrade.value && (route.query.expired === '1' || auth.lostRegisteredSession))
 
-const SHOWN_FIELDS = ['login', 'full_name', 'phone', 'password', 'password_confirmation']
+const SHOWN_FIELDS = ['school_name', 'login', 'full_name', 'phone', 'password', 'password_confirmation']
+
+/**
+ * `?as=school` — avtomaktab ro'yxatdan o'tmoqda (login sahifasidagi va
+ * /avtomaktablar dagi tugmalar). Hisob bilan birga kabinet ham ochiladi,
+ * telefon majburiy: to'lov va sinov joylari uchun maktab bilan bog'lanamiz.
+ */
+const asSchool = computed(() => route.query.as === 'school')
+const schoolName = ref('')
+const schoolQuery = computed(() => ({ ...route.query, as: 'school', redirect: '/avtomaktab' }))
+const plainQuery = computed(() => {
+  const { as: _as, redirect: _redirect, ...rest } = route.query
+  return rest
+})
 
 /**
  * Telefon maydoni: harflar kirmaydi, raqamlar "90 123 45 67" ko'rinishida
@@ -82,6 +95,20 @@ async function submit() {
   error.value = ''
 
   // Telefon ixtiyoriy, lekin yozilgan bo'lsa to'liq va to'g'ri bo'lishi kerak.
+  if (asSchool.value && schoolName.value.trim().length < 2) {
+    errors.value = { school_name: [i18n.t({ uz: 'Avtomaktab nomini yozing.', kr: 'Автомактаб номини ёзинг.' })] }
+    return
+  }
+  if (asSchool.value && !form.phone) {
+    errors.value = {
+      phone: [i18n.t({
+        uz: 'Telefon raqamini yozing — to\'lov va sinov joylari bo\'yicha shu raqamga bog\'lanamiz.',
+        kr: 'Телефон рақамини ёзинг — тўлов ва синов жойлари бўйича шу рақамга боғланамиз.',
+      })],
+    }
+    return
+  }
+
   const phone = form.phone ? toUzPhone(form.phone) : ''
   if (phone === null) {
     errors.value = {
@@ -97,6 +124,7 @@ async function submit() {
     const payload = { ...form, phone, locale: i18n.locale.value }
     if (isUpgrade.value) await auth.completeRegistration(payload)
     else await auth.register(payload)
+    if (asSchool.value) return await openSchool(phone || null)
     await navigateTo(safeRedirect(route.query.redirect))
   }
   catch (e: any) {
@@ -113,6 +141,22 @@ async function submit() {
     else {
       error.value = e?.data?.message || i18n.t({ uz: 'Xatolik yuz berdi', kr: 'Хатолик юз берди' })
     }
+  }
+}
+
+/**
+ * Hisob ochildi — endi avtomaktab kabineti. Bu yiqilsa ham hisob bor:
+ * /avtomaktab o'zi "Kabinet ochish" formasini ko'rsatadi, shuning uchun
+ * xatoni bu yerda ko'rsatib, odamni ro'yxat sahifasida ushlab turmaymiz.
+ */
+async function openSchool(phone: string | null) {
+  try {
+    await apiFetch('/school', { method: 'POST', body: { name: schoolName.value.trim(), phone } })
+    await auth.fetchMe()
+    await navigateTo('/avtomaktab?tab=seats')
+  }
+  catch {
+    await navigateTo('/avtomaktab')
   }
 }
 
@@ -144,11 +188,17 @@ watch(errors, (next) => {
          h1 sarlavhasi — panelda takrorlanishi ortiqcha edi. -->
     <AuthShowcase
       class="hidden xl:flex"
-      :title="isUpgrade ? i18n.t({
+      :title="asSchool ? i18n.t({
+        uz: 'Butun guruhingiz bitta kabinetda',
+        kr: 'Бутун гуруҳингиз битта кабинетда',
+      }) : isUpgrade ? i18n.t({
         uz: 'Progressingizni yo\'qotmang',
         kr: 'Прогрессингизни йўқотманг',
       }) : ''"
-      :subtitle="isUpgrade ? i18n.t({
+      :subtitle="asSchool ? i18n.t({
+        uz: 'O\'quvchilaringizga Premium oching va imtihonga kim tayyor ekanini har kuni kuzating.',
+        kr: 'Ўқувчиларингизга Премиум очинг ва имтиҳонга ким тайёр эканини ҳар куни кузатинг.',
+      }) : isUpgrade ? i18n.t({
         uz: 'Barcha ballaringiz, seriyangiz va natijalaringiz shu hisobda qoladi — faqat login va parol qo\'shamiz.',
         kr: 'Барча балларингиз, сериянгиз ва натижаларингиз шу ҳисобда қолади — фақат логин ва парол қўшамиз.',
       }) : ''" />
@@ -168,12 +218,19 @@ watch(errors, (next) => {
 
         <section class="auth-card">
           <h1 class="auth-title">
-            {{ isUpgrade
-              ? i18n.t({ uz: 'Hisobingizni saqlang', kr: 'Ҳисобингизни сақланг' })
-              : i18n.t({ uz: 'Ro\'yxatdan o\'tish', kr: 'Рўйхатдан ўтиш' }) }}
+            {{ asSchool
+              ? i18n.t({ uz: 'Avtomaktabni ro\'yxatdan o\'tkazish', kr: 'Автомактабни рўйхатдан ўтказиш' })
+              : isUpgrade
+                ? i18n.t({ uz: 'Hisobingizni saqlang', kr: 'Ҳисобингизни сақланг' })
+                : i18n.t({ uz: 'Ro\'yxatdan o\'tish', kr: 'Рўйхатдан ўтиш' }) }}
           </h1>
           <p class="mt-2 text-sm" style="color: var(--text-3);">
-            {{ isUpgrade
+            {{ asSchool
+              ? i18n.t({
+                uz: 'Kabinet bepul ochiladi. To\'lovni keyin, tarif tanlaganda qilasiz.',
+                kr: 'Кабинет бепул очилади. Тўловни кейин, тариф танлаганда қиласиз.',
+              })
+              : isUpgrade
               ? i18n.t({
                 uz: 'Barcha progressingiz (ballar, seriya, natijalar) saqlanib qoladi',
                 kr: 'Барча прогрессингиз (баллар, серия, натижалар) сақланиб қолади',
@@ -205,13 +262,25 @@ watch(errors, (next) => {
           </div>
 
           <form class="mt-7 flex flex-col gap-4" @submit.prevent="submit">
+            <div v-if="asSchool">
+              <label for="school_name" class="field-label">
+                {{ i18n.t({ uz: 'Avtomaktab nomi', kr: 'Автомактаб номи' }) }} <span class="req">*</span>
+              </label>
+              <input id="school_name" v-model="schoolName" required autofocus minlength="2" maxlength="120"
+                     autocomplete="organization" class="field"
+                     :aria-invalid="!!errors.school_name"
+                     :aria-describedby="errors.school_name ? 'school_name-err' : undefined"
+                     :placeholder="i18n.t({ uz: '«Yo\'l ustasi» avtomaktabi', kr: '«Йўл устаси» автомактаби' })" />
+              <p v-if="errors.school_name" id="school_name-err" class="field-err" role="alert">{{ errors.school_name[0] }}</p>
+            </div>
+
             <div>
               <label for="login" class="field-label">
                 {{ i18n.t({ uz: 'Login', kr: 'Логин' }) }} <span class="req">*</span>
               </label>
               <div class="relative">
                 <AppIcon name="user" :size="17" class="field-icon" aria-hidden="true" />
-                <input id="login" v-model="form.login" required autofocus autocomplete="username"
+                <input id="login" v-model="form.login" required :autofocus="!asSchool" autocomplete="username"
                        :aria-describedby="errors.login ? 'login-err' : undefined"
                        placeholder="ali2024" class="field field-user"
                        :aria-invalid="!!errors.login" />
@@ -232,7 +301,7 @@ watch(errors, (next) => {
 
             <div>
               <label for="phone" class="field-label">
-                {{ i18n.t({ uz: 'Telefon', kr: 'Телефон' }) }}
+                {{ i18n.t({ uz: 'Telefon', kr: 'Телефон' }) }} <span v-if="asSchool" class="req">*</span>
               </label>
               <div class="relative">
                 <span id="phone-prefix" class="field-prefix">+998</span>
@@ -293,7 +362,9 @@ watch(errors, (next) => {
             <button type="submit" class="submit-btn mt-1"
                     :aria-disabled="auth.loading" :aria-busy="auth.loading">
               <span v-if="auth.loading" class="spinner" aria-hidden="true" />
-              <span>{{ isUpgrade
+              <span>{{ asSchool
+                ? i18n.t({ uz: 'Kabinetni ochish', kr: 'Кабинетни очиш' })
+                : isUpgrade
                 ? i18n.t({ uz: 'Hisobni saqlash', kr: 'Ҳисобни сақлаш' })
                 : i18n.t({ uz: 'Hisob yaratish', kr: 'Ҳисоб яратиш' }) }}</span>
             </button>
@@ -317,6 +388,16 @@ watch(errors, (next) => {
             {{ i18n.t({ uz: 'Kirish', kr: 'Кириш' }) }}
           </NuxtLink>
         </p>
+
+        <!-- Avtomaktab rejimiga o'tish va qaytish. Mehmon hisobini saqlayotgan
+             o'quvchiga taklif qilinmaydi — u allaqachon o'quvchi. -->
+        <p v-if="asSchool" class="mt-3 text-center text-sm" style="color: var(--text-3);">
+          {{ i18n.t({ uz: 'O\'quvchimisiz?', kr: 'Ўқувчимисиз?' }) }}
+          <NuxtLink :to="{ path: '/register', query: plainQuery }" class="auth-link ml-1">
+            {{ i18n.t({ uz: 'Oddiy ro\'yxatdan o\'tish', kr: 'Оддий рўйхатдан ўтиш' }) }}
+          </NuxtLink>
+        </p>
+        <AuthSchoolPromo v-else-if="!isUpgrade" class="mt-6" :to="{ path: '/register', query: schoolQuery }" />
 
         <p class="mt-9 flex items-center justify-center gap-1.5 text-xs" style="color: var(--text-3);">
           <AppIcon name="shield" :size="14" />

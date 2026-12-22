@@ -30,8 +30,9 @@ async function loadStudents() {
 }
 async function load() {
   loadError.value = false
+  // Ro'yxatdan o'tmaganga kabinet emas, reklama sahifasi kerak.
   if (!registered.value) {
-    loading.value = false
+    await navigateTo('/avtomaktablar', { replace: true })
     return
   }
   loading.value = true
@@ -93,7 +94,7 @@ async function saveSchool() {
 
 /** Kabineti yo'q odam tarif tanladi: avval ro'yxatdan o'tadi yoki kabinet ochadi. */
 function onChoose() {
-  if (!registered.value) return navigateTo('/register?redirect=/avtomaktab')
+  if (!registered.value) return navigateTo('/register?as=school&redirect=/avtomaktab')
   setupEl.value?.scrollIntoView({ behavior: 'smooth', block: 'center' })
   setupEl.value?.querySelector('input')?.focus({ preventScroll: true })
 }

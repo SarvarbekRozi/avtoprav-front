@@ -406,14 +406,23 @@ onMounted(async () => {
     <PromoQuizCard class="promo-quiz" />
 
     <!-- ── Avtomaktablar uchun alohida tariflar ── -->
-    <NuxtLink to="/avtomaktab" class="card school-link">
-      <span class="tile tile-primary"><AppIcon name="graduation" :size="18" /></span>
-      <span class="min-w-0 flex-1">
-        <span class="school-link-title">{{ i18n.t({ uz: 'Avtomaktabmisiz?', kr: 'Автомактабмисиз?' }) }}</span>
-        <span class="school-link-desc">{{ i18n.t({ uz: 'Guruh uchun arzonroq tarif va o\'quvchilar statistikasi', kr: 'Гуруҳ учун арзонроқ тариф ва ўқувчилар статистикаси' }) }}</span>
-      </span>
-      <AppIcon name="arrow" :size="17" />
-    </NuxtLink>
+    <!-- Avtomaktablarga taklif: alohida reklama sahifasiga olib boradi. -->
+    <section class="school-ad">
+      <span class="school-ad-icon"><AppIcon name="graduation" :size="24" /></span>
+      <div class="min-w-0 flex-1">
+        <h2 class="school-ad-title">{{ i18n.t({ uz: 'Avtomaktab yoki o\'quv markazimisiz?', kr: 'Автомактаб ёки ўқув марказимисиз?' }) }}</h2>
+        <p class="school-ad-desc">
+          {{ i18n.t({
+            uz: 'Butun guruhga Premium — har bir o\'quvchiga arzonroq. Kim imtihonga tayyor ekanini va zaif mavzularni kabinetda kuzatasiz.',
+            kr: 'Бутун гуруҳга Премиум — ҳар бир ўқувчига арзонроқ. Ким имтиҳонга тайёр эканини ва заиф мавзуларни кабинетда кузатасиз.',
+          }) }}
+        </p>
+      </div>
+      <NuxtLink to="/avtomaktablar" class="school-ad-btn">
+        {{ i18n.t({ uz: 'Avtomaktablar uchun', kr: 'Автомактаблар учун' }) }}
+        <AppIcon name="arrow" :size="17" />
+      </NuxtLink>
+    </section>
 
     <!-- ── PASTKI: ishonch bloki ── -->
     <section class="card trust">
@@ -805,10 +814,13 @@ onMounted(async () => {
 /* ── Ishonch bloki ── */
 .promo-quiz { margin-top: 1.5rem; }
 
-.school-link { display: flex; align-items: center; gap: 0.9rem; margin-top: 1.5rem; padding: 1rem 1.35rem; color: var(--primary-ink); transition: border-color .15s; }
-.school-link:hover { border-color: var(--primary); }
-.school-link-title { display: block; font-size: 0.9375rem; font-weight: 700; color: var(--text-1); }
-.school-link-desc { display: block; margin-top: 0.1rem; font-size: 0.8125rem; line-height: 1.4; color: var(--text-3); }
+.school-ad { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; margin-top: 1.5rem; padding: 1.4rem 1.6rem; border-radius: 1.25rem; color: #fff; background: var(--grad-hero); box-shadow: var(--shadow-card); }
+.school-ad-icon { display: grid; place-items: center; flex-shrink: 0; width: 3rem; height: 3rem; border-radius: 0.9rem; background: rgb(255 255 255 / 0.18); }
+.school-ad .flex-1 { flex-basis: 18rem; }
+.school-ad-title { color: #fff; font-size: 1.125rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; }
+.school-ad-desc { margin-top: 0.25rem; font-size: 0.875rem; line-height: 1.5; opacity: 0.9; }
+.school-ad-btn { display: inline-flex; align-items: center; gap: 0.45rem; height: 2.875rem; padding: 0 1.25rem; border-radius: 0.8rem; font-size: 0.9375rem; font-weight: 700; white-space: nowrap; color: var(--primary-ink); background: #fff; }
+.school-ad-btn:hover { filter: brightness(0.96); }
 
 .trust {
   margin-top: 1.5rem;

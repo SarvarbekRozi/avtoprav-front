@@ -20,6 +20,9 @@ const showPwd = ref(false)
  * O'ZI ochganda ko'rinadi (`guest` middleware mehmon yaratmaydi) va shunchaki
  * nima bo'lganini tushuntiradi: natijalari yo'qolmagan, kirsa qaytadi.
  */
+/** /avtomaktablar dagi "Kirish" — kirgach kabinetga qaytadi (`redirect`). */
+const asSchool = computed(() => route.query.as === 'school')
+
 const sessionExpired = computed(() => route.query.expired === '1' || auth.lostRegisteredSession)
 
 async function submit() {
@@ -66,7 +69,9 @@ async function submit() {
 
         <section class="auth-card">
           <h1 class="auth-title">
-            {{ i18n.t({ uz: 'Hisobingizga kiring', kr: 'Ҳисобингизга киринг' }) }}
+            {{ asSchool
+              ? i18n.t({ uz: 'Avtomaktab kabinetiga kirish', kr: 'Автомактаб кабинетига кириш' })
+              : i18n.t({ uz: 'Hisobingizga kiring', kr: 'Ҳисобингизга киринг' }) }}
           </h1>
           <p class="mt-2 text-sm" style="color: var(--text-3);">
             {{ i18n.t({
@@ -158,6 +163,10 @@ async function submit() {
             {{ i18n.t({ uz: 'Ro\'yxatdan o\'tish', kr: 'Рўйхатдан ўтиш' }) }}
           </NuxtLink>
         </p>
+
+        <!-- Avtomaktab egasi uchun: alohida ro'yxatdan o'tish (hisob + kabinet).
+             `?as=school` bilan kelgan bo'lsa u allaqachon shu yo'lda. -->
+        <AuthSchoolPromo v-if="!asSchool" class="mt-6" />
 
         <p class="mt-9 flex items-center justify-center gap-1.5 text-xs" style="color: var(--text-3);">
           <AppIcon name="shield" :size="14" />
